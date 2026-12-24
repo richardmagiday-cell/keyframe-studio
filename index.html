@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Design CSS @keyframes animations visually and copy the CSS." />
+    <title>Keyframe Studio</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23257de0'/%3E%3Cpath d='M8 3l3 5-3 5-3-5z' fill='white'/%3E%3C/svg%3E" />
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <header class="appbar">
+      <h1>Keyframe Studio</h1>
+      <div class="appbar-actions">
+        <label class="inline">
+          Start from
+          <select id="preset"></select>
+        </label>
+        <button type="button" id="undo" title="Undo (Ctrl+Z)">Undo</button>
+        <button type="button" id="redo" title="Redo (Ctrl+Shift+Z)">Redo</button>
+        <button type="button" id="import-open">Import CSS</button>
+        <button type="button" id="share">Copy share link</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="workbench" aria-label="Preview and timeline">
+        <div class="stage" id="stage">
+          <div class="box" aria-hidden="true"></div>
+        </div>
+        <p id="motion-note" class="note" hidden>
+          Your system asks for reduced motion, so the preview starts paused. Press Play to watch it, or drag
+          along the timeline.
+        </p>
+
+        <div class="transport">
+          <button type="button" id="play" class="primary">Pause</button>
+          <label class="inline">
+            Speed
+            <select id="speed">
+              <option value="0.25">0.25×</option>
+              <option value="0.5">0.5×</option>
+              <option value="1" selected>1×</option>
+              <option value="2">2×</option>
+            </select>
+          </label>
+          <span id="time" class="time" aria-live="off"></span>
+        </div>
+
+        <div class="timeline-wrap">
+          <div class="timeline" id="timeline" role="group" aria-label="Keyframe timeline"></div>
+          <div class="scale" aria-hidden="true"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
+          <div class="timeline-actions">
+            <button type="button" id="add-keyframe">Add keyframe at playhead</button>
+            <button type="button" id="remove-keyframe">Delete keyframe</button>
+            <span class="hint">Double-click the track to add a keyframe. Drag markers or use the arrow keys to move them.</span>
+          </div>
+        </div>
+
+        <section class="output" aria-labelledby="css-heading">
+          <div class="section-head">
+            <h2 id="css-heading">CSS</h2>
+            <button type="button" id="copy-css">Copy CSS</button>
+          </div>
+          <pre><code id="css-output"></code></pre>
+        </section>
+      </section>
+
+      <aside class="inspector" aria-label="Inspector">
+        <section aria-labelledby="kf-heading">
+          <h2 id="kf-heading">Keyframe <span id="kf-title"></span></h2>
+          <label class="field">
+            <span>Position</span>
+            <span class="unit-input"><input type="number" id="kf-offset" min="0" max="100" step="0.5" /> %</span>
+          </label>
+          <div id="prop-fields"></div>
+          <label class="field">
+            <span>Colour</span>
+            <input type="color" id="kf-color" />
+          </label>
+        </section>
+
+        <section aria-labelledby="easing-heading">
+          <h2 id="easing-heading">Easing</h2>
+          <div class="segmented" role="radiogroup" aria-label="Easing applies to">
+            <label><input type="radio" name="easing-target" value="animation" checked /> Whole animation</label>
+            <label><input type="radio" name="easing-target" value="keyframe" /> From this keyframe</label>
+          </div>
+          <label class="check" id="inherit-row" hidden>
+            <input type="checkbox" id="kf-inherit" /> Use the animation's easing
+          </label>
+          <label class="field">
+            <span>Curve</span>
+            <select id="easing-preset"></select>
+          </label>
+          <div id="bezier-host" class="bezier-host"></div>
+          <div id="steps-controls" class="steps" hidden>
+            <label class="field"><span>Steps</span><input type="number" id="steps-count" min="1" max="60" /></label>
+            <label class="field">
+              <span>Jump</span>
+              <select id="steps-position">
+                <option value="end">end</option>
+                <option value="start">start</option>
+                <option value="jump-none">none</option>
+                <option value="jump-both">both</option>
+              </select>
+            </label>
+          </div>
+          <code id="easing-css" class="easing-css"></code>
+        </section>
+
+        <section aria-labelledby="anim-heading">
+          <h2 id="anim-heading">Animation</h2>
+          <label class="field"><span>Name</span><input type="text" id="anim-name" spellcheck="false" /></label>
+          <label class="field">
+            <span>Duration</span>
+            <span class="unit-input"><input type="number" id="anim-duration" min="50" max="60000" step="50" /> ms</span>
+          </label>
+          <label class="field">
+            <span>Delay</span>
+            <span class="unit-input"><input type="number" id="anim-delay" min="-60000" max="60000" step="50" /> ms</span>
+          </label>
+          <div class="field">
+            <span id="iter-label">Repeat</span>
+            <span class="unit-input">
+              <input type="number" id="anim-iterations" min="0" max="1000" step="0.5" aria-labelledby="iter-label" />
+              <label class="check"><input type="checkbox" id="anim-infinite" /> forever</label>
+            </span>
+          </div>
+          <label class="field">
+            <span>Direction</span>
+            <select id="anim-direction">
+              <option>normal</option>
+              <option>reverse</option>
+              <option>alternate</option>
+              <option>alternate-reverse</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Fill mode</span>
+            <select id="anim-fill">
+              <option>none</option>
+              <option>forwards</option>
+              <option>backwards</option>
+              <option>both</option>
+            </select>
+          </label>
+        </section>
+      </aside>
+    </main>
+
+    <dialog id="import-dialog" aria-labelledby="import-heading">
+      <form method="dialog" id="import-form">
+        <h2 id="import-heading">Import CSS</h2>
+        <p class="muted">Paste a <code>@keyframes</code> rule, optionally with the rule that uses it.</p>
+        <textarea id="import-text" rows="12" spellcheck="false"></textarea>
+        <p id="import-error" class="error" role="alert" hidden></p>
+        <div class="dialog-actions">
+          <button type="button" id="import-cancel">Cancel</button>
+          <button type="submit" class="primary">Import</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div id="toast" class="toast" role="status" hidden></div>
+  </body>
+</html>

@@ -1,0 +1,508 @@
+:root {
+  color-scheme: light dark;
+  --bg: #f6f7f9;
+  --panel: #ffffff;
+  --text: #191919;
+  --muted: #666666;
+  --border: #e1e4e8;
+  --accent: #257de0;
+  --accent-text: #ffffff;
+  --hover: #eef1f5;
+  --stage: #eef2f7;
+  --code-bg: #f3f4f6;
+  --error: #b42318;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 14px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #111418;
+    --panel: #181b20;
+    --text: #e6e6e6;
+    --muted: #a3a8b0;
+    --border: #2b3038;
+    --accent: #4a95ea;
+    --accent-text: #0b0d10;
+    --hover: #22272e;
+    --stage: #1c2027;
+    --code-bg: #1f242b;
+    --error: #f07a6e;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+}
+
+[hidden] {
+  display: none !important;
+}
+
+h1,
+h2 {
+  margin: 0;
+}
+
+h2 {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+button,
+select,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 0.4rem 0.8rem;
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--hover);
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+select,
+input[type="text"],
+input[type="number"],
+textarea {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.3rem 0.45rem;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+/* ------------------------------------------------------------ layout */
+
+.appbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: 0.6rem 1rem;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+}
+
+.appbar h1 {
+  font-size: 1.1rem;
+}
+
+.appbar-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 1rem;
+  padding: 1rem;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.workbench {
+  display: grid;
+  gap: 0.9rem;
+  align-content: start;
+  min-width: 0;
+}
+
+/* ------------------------------------------------------------ stage */
+
+.stage {
+  position: relative;
+  height: 320px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background-color: var(--stage);
+  background-image:
+    linear-gradient(var(--border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 40px 40px;
+  background-position: center center;
+}
+
+.stage .box {
+  width: 96px;
+  height: 96px;
+}
+
+.note {
+  margin: 0;
+  padding: 0.6rem 0.8rem;
+  border-radius: 8px;
+  background: var(--hover);
+}
+
+.transport {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.transport #play {
+  min-width: 5.5rem;
+}
+
+.time {
+  margin-left: auto;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ------------------------------------------------------------ timeline */
+
+.timeline-wrap {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem 1.25rem 0.75rem;
+}
+
+.timeline {
+  position: relative;
+  height: 44px;
+  margin: 0.25rem 0.6rem 0;
+  border-radius: 6px;
+  background: linear-gradient(var(--border), var(--border)) center / 100% 2px no-repeat;
+  cursor: text;
+  touch-action: none;
+}
+
+.playhead {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--accent);
+  pointer-events: none;
+}
+
+.marker {
+  position: absolute;
+  top: 50%;
+  width: 20px;
+  height: 20px;
+  margin: -10px 0 0 -10px;
+  padding: 0;
+  transform: rotate(45deg);
+  border-radius: 3px;
+  border: 2px solid var(--panel);
+  background: var(--swatch, var(--accent));
+  box-shadow: 0 0 0 1px var(--muted);
+  cursor: grab;
+  touch-action: none;
+}
+
+.marker[aria-pressed="true"] {
+  box-shadow:
+    0 0 0 2px var(--panel),
+    0 0 0 4px var(--accent);
+}
+
+.marker-label {
+  position: absolute;
+  top: 26px;
+  left: 26px;
+  transform: rotate(-45deg);
+  transform-origin: 0 0;
+  font-size: 0.72rem;
+  color: var(--muted);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.marker:not([aria-pressed="true"], :hover, :focus-visible) .marker-label {
+  visibility: hidden;
+}
+
+.scale {
+  display: flex;
+  justify-content: space-between;
+  margin: 1.4rem 0 0;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.timeline-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+/* ------------------------------------------------------------ output */
+
+.output {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.9rem 1.1rem;
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.6rem;
+}
+
+.output pre {
+  margin: 0;
+  padding: 0.9rem 1rem;
+  background: var(--code-bg);
+  border-radius: 8px;
+  overflow-x: auto;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+code {
+  font-family: ui-monospace, "Cascadia Code", Menlo, Consolas, monospace;
+}
+
+/* ------------------------------------------------------------ inspector */
+
+.inspector {
+  display: grid;
+  gap: 1rem;
+  align-content: start;
+}
+
+.inspector section {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.9rem 1rem;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.field {
+  display: grid;
+  grid-template-columns: 5.5rem 1fr;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.field > span:first-child {
+  color: var(--muted);
+}
+
+.unit-input {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.unit-input input[type="number"] {
+  width: 6rem;
+}
+
+.prop-row {
+  display: grid;
+  grid-template-columns: 5.5rem 1fr 4.6rem;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.prop-row > span {
+  color: var(--muted);
+}
+
+.prop-row input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+}
+
+input[type="color"] {
+  width: 3rem;
+  height: 2rem;
+  padding: 0.1rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+}
+
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.segmented {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.bezier-host {
+  display: grid;
+  place-items: center;
+}
+
+.bezier {
+  width: 100%;
+  max-width: 180px;
+  height: auto;
+  touch-action: none;
+}
+
+.bezier-unit {
+  fill: var(--code-bg);
+  stroke: var(--border);
+}
+
+.bezier-diagonal {
+  stroke: var(--border);
+  stroke-dasharray: 4 4;
+}
+
+.bezier-arm {
+  stroke: var(--muted);
+  stroke-width: 1.5;
+}
+
+.bezier-curve {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.bezier-handle {
+  fill: var(--panel);
+  stroke: var(--accent);
+  stroke-width: 3;
+  cursor: grab;
+}
+
+.bezier-handle:focus-visible {
+  outline: none;
+  stroke-width: 5;
+}
+
+.easing-css {
+  display: block;
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.steps {
+  display: grid;
+  gap: 0.5rem;
+}
+
+/* ------------------------------------------------------------ dialog and toast */
+
+dialog {
+  width: min(640px, calc(100vw - 2rem));
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.25rem;
+  background: var(--panel);
+  color: var(--text);
+}
+
+dialog::backdrop {
+  background: rgb(0 0 0 / 0.35);
+}
+
+dialog form {
+  display: grid;
+  gap: 0.75rem;
+}
+
+dialog textarea {
+  width: 100%;
+  font-family: ui-monospace, "Cascadia Code", Menlo, Consolas, monospace;
+  font-size: 0.85rem;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.error {
+  color: var(--error);
+  margin: 0;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 1.25rem;
+  transform: translateX(-50%);
+  max-width: min(560px, calc(100vw - 2rem));
+  padding: 0.65rem 1rem;
+  border-radius: 8px;
+  background: var(--text);
+  color: var(--bg);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.2);
+}
+
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+}
